@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDuo Handbuch</title>
+<style>
+  :root { --text:#1d2229; --muted:#5d6773; --border:#dde1e6; --bg:#ffffff; --side:#f5f7fa; --local:#1f7ae0; --remote:#7c4ddb; --warn:#b7791f; --code:#f1f3f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.6 "Inter", "Ubuntu", "Noto Sans", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  nav.toc { position: fixed; top: 0; left: 0; bottom: 0; width: 270px; overflow: auto; background: var(--side); border-right: 1px solid var(--border); padding: 22px 18px; font-size: 13.5px; }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 0 0 10px; }
+  nav.toc a { display: block; color: var(--text); text-decoration: none; padding: 3px 8px; border-radius: 5px; }
+  nav.toc a:hover { background: #e7ebf1; }
+  nav.toc a.sub { padding-left: 22px; color: var(--muted); font-size: 13px; }
+  main { margin-left: 270px; padding: 34px 54px 80px; max-width: 1180px; }
+  header.cover { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--border); padding-bottom: 22px; margin-bottom: 10px; }
+  header.cover img { width: 64px; height: 64px; }
+  header.cover h1 { margin: 0; font-size: 32px; }
+  header.cover p { margin: 2px 0 0; color: var(--muted); }
+  h2 { font-size: 24px; margin: 46px 0 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  h3 { font-size: 18px; margin: 28px 0 6px; }
+  p, li { max-width: 860px; }
+  code, kbd { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 13px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1a1d23; color: #e3e6ea; padding: 12px 16px; border-radius: 8px; overflow: auto; font-size: 13px; max-width: 860px; }
+  pre code { background: none; padding: 0; color: inherit; }
+  kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fafbfc; }
+  figure { margin: 16px 0 26px; }
+  figure img { width: 100%; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 22px rgba(20,30,50,.12); display: block; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 7px; }
+  figcaption b { color: var(--text); }
+  .note, .tip, .warn { border-left: 4px solid var(--local); background: #eef5ff; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; max-width: 860px; }
+  .tip { border-color: #1a8f4c; background: #eaf7ef; }
+  .warn { border-color: var(--warn); background: #fdf5e6; }
+  table { border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; max-width: 980px; width: 100%; }
+  th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--side); }
+  .l { color: var(--local); font-weight: 700; } .r { color: var(--remote); font-weight: 700; }
+  .yes { color: #1a8f4c; font-weight: 700; } .no { color: #b33; font-weight: 700; } .part { color: var(--warn); font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid2 figure { margin: 8px 0; }
+  ol.steps li { margin: 4px 0; }
+  @page { size: A4; margin: 14mm 12mm; }
+  @media print {
+    nav.toc { display: none; } main { margin: 0; padding: 0 8mm; max-width: none; }
+    h2 { page-break-before: always; border: none; } figure { page-break-inside: avoid; }
+    figure img { box-shadow: none; }
+  }
+  @media (max-width: 900px) { nav.toc { display: none; } main { margin-left: 0; padding: 20px; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="toc">
+  <h2>Inhalt</h2>
+  <a href="#ueberblick">1. Überblick</a>
+  <a href="#installation">2. Installation unter Linux Mint</a>
+  <a href="#start">3. Start &amp; Demo-Modus</a>
+  <a href="#oberflaeche">4. Aufbau der Oberfläche</a>
+  <a href="#verbinden">5. Mit GitHub verbinden</a>
+  <a class="sub" href="#konto">Neues GitHub-Konto (Assistent)</a>
+  <a class="sub" href="#konto">Verschlüsselte Kontodaten-Datei</a>
+  <a href="#repo">6. Repository öffnen, anlegen, klonen</a>
+  <a href="#graph">7. Commit-Graph</a>
+  <a class="sub" href="#details">Commit-Details</a>
+  <a class="sub" href="#kontext">Kontextmenü</a>
+  <a href="#aenderungen">8. Änderungen &amp; Commit</a>
+  <a href="#branches">9. Branches, Tags, Merge, Rebase</a>
+  <a href="#stash">10. Stash</a>
+  <a href="#konflikte">11. Konflikte lösen</a>
+  <a href="#dateien">12. Dateien, Historie, Blame</a>
+  <a href="#pushpull">13. Fetch, Pull, Push</a>
+  <a href="#abgleich">14. Abgleich lokal ↔ GitHub</a>
+  <a href="#ghrepos">15. GitHub: Repositories</a>
+  <a class="sub" href="#repoverwaltung">Bearbeiten, archivieren, löschen</a>
+  <a href="#ghdateien">16. GitHub: Dateien &amp; Commits</a>
+  <a href="#issues">17. Issues</a>
+  <a href="#pulls">18. Pull Requests</a>
+  <a href="#releases">19. Releases &amp; Actions</a>
+  <a href="#protokoll">20. Protokoll &amp; git-Konsole</a>
+  <a href="#einstellungen">21. Thema, Sprache, Layout</a>
+  <a href="#tasten">22. Tastenkürzel</a>
+  <a href="#gitkraken">23. Funktionsvergleich GitKraken</a>
+  <a href="#fehler">24. Fehlerbehebung</a>
+  <a href="#technik">25. Technik &amp; Sicherheit</a>
+</nav>
+<main>
+<header class="cover">
+  <img src="../app/static/icon.svg" alt="" onerror="this.src='/static/icon.svg'">
+  <div><h1>GitDuo – Handbuch</h1><p>Zwei-Fenster-Browser für Git: lokales Repository links, GitHub-Konto rechts · Version 1.3 · Stand November 2026</p></div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="ueberblick">1. Überblick</h2>
+<p>GitDuo zeigt dein <span class="l">lokales Git-Repository</span> und dein <span class="r">GitHub-Konto</span> nebeneinander. Links arbeitest du mit Commits, Branches, Staging, Stash und Konflikten – rechts siehst du dieselben Daten, wie sie auf GitHub liegen, und verwaltest Repositories, Issues, Pull Requests, Releases und Actions.</p>
+<p>Die Farben ziehen sich durch das ganze Programm:</p>
+<ul>
+  <li><span class="l">Blau / 💻</span> = lokal (dein Rechner)</li>
+  <li><span class="r">Violett / ☁</span> = GitHub bzw. Remote</li>
+  <li><span style="color:var(--warn);font-weight:700">Gelb / 🏷</span> = Tags</li>
+</ul>
+<p>Der Reiter <b>Abgleich</b> (rechts) ist das Herzstück des Zwei-Fenster-Konzepts: Er vergleicht jeden Branch lokal gegen GitHub und zeigt Dateiunterschiede Seite an Seite.</p>
+<figure><img src="screenshots/01_uebersicht.png" alt=""><figcaption><b>Bild 1 – Hauptfenster.</b> Links Commit-Graph des lokalen Repositorys, rechts die Repositories des GitHub-Kontos. Oben die Werkzeugleiste, unten Statusleiste mit git-Konsole.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="installation">2. Installation unter Linux Mint</h2>
+<p>GitDuo benötigt <b>nur Python 3 und git</b> – keine zusätzlichen Python-Pakete. Python 3 ist bei Linux Mint vorinstalliert.</p>
+<ol class="steps">
+  <li>git installieren (falls noch nicht vorhanden):<pre><code>sudo apt update
+sudo apt install git</code></pre></li>
+  <li>ZIP-Datei entpacken, z.&nbsp;B. nach <code>~/Programme/GitDuo</code>.</li>
+  <li>Einmalig das Installationsskript ausführen. Es legt einen Starter im Anwendungsmenü (Kategorie <i>Entwicklung</i>) an:<pre><code>cd ~/Programme/GitDuo
+./install.sh</code></pre></li>
+  <li>Starten über das Menü (<b>GitDuo</b>) oder im Terminal:<pre><code>python3 start.py</code></pre></li>
+</ol>
+<div class="note"><b>Programmfenster:</b> Ist Google Chrome, Chromium, Brave, Edge oder Vivaldi installiert, öffnet GitDuo ein eigenes App-Fenster ohne Adressleiste – es wirkt dann wie ein normales Programm. Andernfalls wird der Standardbrowser (z.&nbsp;B. Firefox) genutzt. Empfehlung für Mint: <code>sudo apt install chromium</code> oder das Chromium-Flatpak.</div>
+<h3>Startoptionen</h3>
+<table>
+  <tr><th>Befehl</th><th>Wirkung</th></tr>
+  <tr><td><code>python3 start.py</code></td><td>Normaler Start; öffnet das zuletzt verwendete Repository</td></tr>
+  <tr><td><code>python3 start.py --demo</code></td><td>Demo mit Beispiel-Repository und simuliertem GitHub-Konto (ohne Token)</td></tr>
+  <tr><td><code>python3 start.py --repo ~/Projekte/abc</code></td><td>Bestimmtes Repository direkt öffnen</td></tr>
+  <tr><td><code>python3 start.py --port 8765</code></td><td>Festen Port verwenden (Standard: freier Port)</td></tr>
+  <tr><td><code>python3 start.py --no-browser</code></td><td>Kein Fenster öffnen, nur Adresse ausgeben (läuft bis <kbd>Strg</kbd>+<kbd>C</kbd>)</td></tr>
+  <tr><td><code>python3 start.py --keep-running</code></td><td>Nach Schließen des Fensters nicht automatisch beenden</td></tr>
+</table>
+<p>Beenden: Einfach das Fenster schließen – der Hintergrundprozess beendet sich etwa eine Minute später von selbst. Im Terminal geht es sofort mit <kbd>Strg</kbd>+<kbd>C</kbd>. Mit <code>--keep-running</code> läuft GitDuo weiter, bis es manuell beendet wird.</p>
+
+<!-- ============================================================ -->
+<h2 id="start">3. Start &amp; Demo-Modus</h2>
+<p>Zum Kennenlernen empfiehlt sich der Demo-Modus: <code>python3 start.py --demo</code>. Er erzeugt unter <code>/tmp/gitduo-demo</code> ein Beispielprojekt „wetterstation“ mit mehreren Branches, einem Merge, einem Tag, einem Stash, offenen Änderungen sowie einem Commit, der nur auf dem „Server“ liegt. Das GitHub-Konto rechts ist simuliert (Kennzeichnung <b>DEMO</b> oben rechts). Alle Screenshots in diesem Handbuch stammen aus dem Demo-Modus.</p>
+<div class="tip">Im Demo-Modus kannst du gefahrlos alles ausprobieren – auch Reset, Rebase und Konflikte. Beim nächsten Demo-Start wird alles neu erzeugt.</div>
+
+<!-- ============================================================ -->
+<h2 id="oberflaeche">4. Aufbau der Oberfläche</h2>
+<table>
+  <tr><th>Bereich</th><th>Inhalt</th></tr>
+  <tr><td>Werkzeugleiste (oben)</td><td>Repository-Auswahl, <b>Fetch</b>, <b>Pull</b> (mit Zähler „GitHub voraus“), <b>Push</b> (mit Zähler „lokal voraus“), <b>Branch</b>, <b>Stash</b>, <b>Pop</b>, <b>Aktualisieren</b>, Sprache, Hell/Dunkel, Hilfe</td></tr>
+  <tr><td><span class="l">Linkes Fenster</span></td><td>Reiter <b>Graph</b>, <b>Änderungen</b>, <b>Branches &amp; Tags</b>, <b>Stash</b>, <b>Konflikte</b>, <b>Dateien</b></td></tr>
+  <tr><td>Trennbalken</td><td>Mit der Maus verschieben; Doppelklick = 50 : 50</td></tr>
+  <tr><td><span class="r">Rechtes Fenster</span></td><td>Reiter <b>Repositories</b>, <b>Abgleich</b>, <b>Dateien</b>, <b>Commits</b>, <b>Issues</b>, <b>Pull Requests</b>, <b>Releases</b>, <b>Actions</b>; oben rechts das angemeldete Konto</td></tr>
+  <tr><td>Statusleiste (unten)</td><td>Aktueller Branch, Upstream mit ↑ voraus / ↓ zurück, laufender Vorgang (Merge/Rebase), <b>Protokoll</b>, git-Konsole</td></tr>
+</table>
+<p>Die Zahlen an den Reitern zeigen offene Änderungen, Stashes und Konflikte (rot, sobald Konflikte vorliegen).</p>
+
+<!-- ============================================================ -->
+<h2 id="verbinden">5. Mit GitHub verbinden</h2>
+<p>GitDuo spricht mit GitHub über ein <b>Personal Access Token</b>. Oben rechts im GitHub-Fenster auf <b>Mit GitHub verbinden</b> klicken.</p>
+<figure><img src="screenshots/15_verbinden.png" alt=""><figcaption><b>Bild 2 – Verbindungsdialog.</b> Token einfügen oder – falls die GitHub CLI angemeldet ist – direkt von dort übernehmen.</figcaption></figure>
+<ol class="steps">
+  <li>Auf github.com: <b>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</b>.</li>
+  <li>Scopes anhaken: <code>repo</code> (Pflicht), <code>workflow</code> (Actions), <code>read:org</code> (Organisations-Repos), optional <code>delete_repo</code> (nur zum Löschen von Repositories) und <code>admin:public_key</code> (SSH-Schlüssel hochladen).</li>
+  <li>Ablaufdatum wählen, Token erzeugen, kopieren und in GitDuo einfügen → <b>Verbinden</b>.</li>
+</ol>
+<p>Alternativ funktionieren auch <i>Fine-grained tokens</i> mit den Rechten <i>Contents</i>, <i>Issues</i>, <i>Pull requests</i>, <i>Metadata</i> (lesen/schreiben) und <i>Actions</i> (lesen).</p>
+<div class="note">Das Token wird ausschließlich lokal in <code>~/.config/gitduo/config.json</code> mit Dateirechten <code>600</code> gespeichert. Für Push/Pull/Clone wird es git nur über eine Umgebungsvariable übergeben – es landet nie in der Remote-URL oder in <code>.git/config</code>. Abmelden über das Symbol ⏏ neben dem Kontonamen.</div>
+
+<h3 id="konto">Noch kein Konto? Der Assistent „Neues GitHub-Konto einrichten“</h3>
+<p>Wer noch kein GitHub-Konto hat, startet den Assistenten über <b>🐙 Neues Konto</b> oben rechts im GitHub-Bereich, über <b>Noch kein Konto?</b> im Verbindungsdialog oder über die leere GitHub-Ansicht. Ist bereits ein Konto verbunden, öffnet das <b>⚙</b>-Symbol neben dem Kontonamen den Assistenten erneut (z.&nbsp;B. für Git-Identität oder SSH-Schlüssel). Der Fortschritt wird gespeichert – du kannst den Assistenten jederzeit schließen und später an derselben Stelle weitermachen.</p>
+<div class="warn"><b>Wichtig:</b> GitHub stellt keine Schnittstelle zum Anlegen von Konten bereit. Die eigentliche Registrierung (Formular, Sicherheitsrätsel, E-Mail-Code) erledigst du daher selbst auf github.com – GitDuo öffnet die richtigen Seiten und übernimmt alles davor und danach automatisch.</div>
+
+<h3>Schritt 1 – Benutzername wählen</h3>
+<p>GitDuo prüft den Wunschnamen sofort gegen die Regeln von GitHub (höchstens 39 Zeichen, nur Buchstaben, Ziffern und Bindestrich, kein Bindestrich am Anfang/Ende oder doppelt) und fragt bei GitHub ab, ob er bereits vergeben ist. Bei vergebenen Namen erscheinen anklickbare Vorschläge.</p>
+<div class="grid2">
+  <figure><img src="screenshots/26_konto1.png" alt=""><figcaption><b>Bild 2a – Name ist frei</b>, die künftige Profiladresse wird angezeigt.</figcaption></figure>
+  <figure><img src="screenshots/27_konto1b.png" alt=""><figcaption><b>Bild 2b – Name vergeben</b>, mit Vorschlägen.</figcaption></figure>
+</div>
+<p class="muted">Reservierte oder gesperrte Namen kann nur GitHub selbst erkennen – sie werden erst bei der Registrierung gemeldet.</p>
+
+<h3>Schritt 2 – Konto registrieren</h3>
+<p><b>Registrierungsseite öffnen</b> öffnet github.com/signup im Standardbrowser. Dort E-Mail, Passwort (mindestens 15 Zeichen oder 8 Zeichen mit Ziffer und Kleinbuchstabe) und den Benutzernamen aus Schritt 1 eingeben (Knopf <b>⧉ Kopieren</b>), das Rätsel lösen und den Code aus der Bestätigungs-E-Mail eingeben. Danach das Häkchen setzen.</p>
+<figure><img src="screenshots/28_konto2.png" alt=""><figcaption><b>Bild 2c – Anleitung zur Registrierung.</b></figcaption></figure>
+
+<h3>Schritt 3 – Zwei-Faktor-Schutz</h3>
+<p>GitHub verlangt die Zwei-Faktor-Authentifizierung für Konten, die Code beitragen. Der Knopf öffnet die Sicherheitseinstellungen. Empfohlen ist eine Authenticator-App (Smartphone oder unter Mint die Flathub-App „Authenticator“). <b>Die Wiederherstellungscodes unbedingt sichern.</b></p>
+<figure><img src="screenshots/29_konto3.png" alt=""><figcaption><b>Bild 2d – Zwei-Faktor-Authentifizierung.</b></figcaption></figure>
+
+<h3>Schritt 4 – Token erzeugen und verbinden</h3>
+<p><b>Token-Seite öffnen</b> ruft die GitHub-Seite für ein neues Token auf, bei der die benötigten Rechte (<code>repo</code>, <code>workflow</code>, <code>read:org</code>, <code>admin:public_key</code>, <code>delete_repo</code>) und eine Beschreibung mit dem Rechnernamen bereits ausgefüllt sind. Laufzeit wählen, <i>Generate token</i>, Token kopieren, hier einfügen, <b>Verbinden</b>. GitDuo zeigt anschließend den angemeldeten Namen und warnt, falls er nicht zum Namen aus Schritt 1 passt.</p>
+<figure><img src="screenshots/30_konto4.png" alt=""><figcaption><b>Bild 2e – Token einfügen und verbinden.</b></figcaption></figure>
+
+<h3>Schritt 5 – Git-Identität</h3>
+<p>Name und E-Mail für deine Commits werden global gesetzt (<code>git config --global user.name / user.email</code>), dazu der Standard-Branch <code>main</code> für neue Repositories. Mit <b>Private GitHub-Adresse verwenden</b> trägt GitDuo deine noreply-Adresse (<code>ID+benutzer@users.noreply.github.com</code>) ein – so bleibt die echte E-Mail verborgen. Dazu bei GitHub unter <i>Settings → Emails</i> „Keep my email addresses private“ aktivieren (Link im Assistenten).</p>
+<figure><img src="screenshots/31_konto5.png" alt=""><figcaption><b>Bild 2f – Git-Identität festlegen.</b></figcaption></figure>
+
+<h3>Schritt 6 – SSH-Schlüssel (optional)</h3>
+<p>Für GitDuo selbst nicht nötig (Push/Pull laufen per HTTPS mit dem Token), aber praktisch für die Arbeit im Terminal. GitDuo erzeugt auf Wunsch einen ed25519-Schlüssel in <code>~/.ssh/id_ed25519</code> (vorhandene Schlüssel werden nie überschrieben), lädt den öffentlichen Teil mit einem Klick zu GitHub hoch und testet die Verbindung (<code>ssh -T git@github.com</code>).</p>
+<figure><img src="screenshots/32_konto6.png" alt=""><figcaption><b>Bild 2g – SSH-Schlüssel erzeugen, hochladen, testen.</b></figcaption></figure>
+
+<h3>Schritt 7 – Kontodaten verschlüsselt sichern</h3>
+<p>Alle Zugangsdaten des neuen Kontos werden in einer <b>passwortgeschützten, verschlüsselten Infodatei</b> abgelegt. Bereits bekannte Angaben (Benutzername, Profiladresse, Git-Identität, SSH-Schlüssel, Token-Rechte, Datum) trägt der Assistent selbst ein; du ergänzt E-Mail, GitHub-Passwort, 2FA-App und die Wiederherstellungscodes. Das aktuell verbundene Token kann per Häkchen mitgespeichert werden – es wird dabei direkt im Hintergrund eingefügt und nicht in der Oberfläche angezeigt.</p>
+<figure><img src="screenshots/34_konto7a.png" alt=""><figcaption><b>Bild 2h – Kontodaten erfassen.</b> Geheime Felder sind verdeckt (👁 zeigt sie an, ⧉ kopiert).</figcaption></figure>
+<table>
+  <tr><th>Bereich</th><th>Gespeicherte Angaben</th></tr>
+  <tr><td>Konto</td><td>Benutzername, E-Mail, GitHub-Passwort, Profiladresse, Anlagedatum</td></tr>
+  <tr><td>Zwei-Faktor</td><td>Methode, App/Gerät, Wiederherstellungscodes</td></tr>
+  <tr><td>Zugriffstoken</td><td>Token, Rechte, Ablaufdatum, Erstelldatum</td></tr>
+  <tr><td>Git-Identität</td><td>Name und E-Mail in Commits</td></tr>
+  <tr><td>SSH</td><td>Schlüsseldatei, öffentlicher Schlüssel, Passphrase</td></tr>
+  <tr><td>Notizen</td><td>freier Text</td></tr>
+</table>
+<p>Unten Speicherort (Standard: <code>~/Dokumente/GitHub-Konto_&lt;name&gt;.gpg</code>) und das <b>Datei-Passwort</b> zweimal eingeben (mindestens 10 Zeichen, mit Stärkeanzeige), dann <b>🔒 Verschlüsselt speichern</b>.</p>
+<figure><img src="screenshots/33_konto7.png" alt=""><figcaption><b>Bild 2i – Speichern.</b> Nach dem Speichern zeigt GitDuo Pfad, Verfahren und den Befehl zum Öffnen ohne GitDuo.</figcaption></figure>
+<div class="warn"><b>Das Datei-Passwort ist der einzige Schlüssel.</b> Geht es verloren, lässt sich die Datei nicht mehr öffnen – auch nicht von GitDuo. Verwende ein anderes Passwort als für GitHub und bewahre eine Kopie der Datei z.&nbsp;B. auf einem USB-Stick auf.</div>
+<h4>Verschlüsselung im Detail</h4>
+<ul>
+  <li><b>Verfahren:</b> GnuPG (bei Linux Mint vorinstalliert), symmetrisch mit <b>AES-256</b>; Schlüsselableitung S2K mit SHA-512 und maximaler Iterationszahl. Ist GnuPG nicht vorhanden, nutzt GitDuo OpenSSL (AES-256-CBC, PBKDF2 mit 600&nbsp;000 Iterationen, Endung <code>.enc</code>).</li>
+  <li><b>Kein Klartext auf der Festplatte:</b> Daten und Passwort werden über Pipes direkt an gpg übergeben; das Passwort taucht nicht in der Prozessliste auf und wird nicht im gpg-agent zwischengespeichert. Die Datei erhält die Rechte <code>600</code>.</li>
+  <li><b>Unabhängig von GitDuo lesbar:</b> <code>gpg -d GitHub-Konto_name.gpg</code> fragt nach dem Passwort und zeigt die Daten (JSON-Text).</li>
+</ul>
+
+<h3>Infodatei später öffnen und bearbeiten</h3>
+<p>Das Schloss-Symbol <b>🔒</b> oben rechts im GitHub-Bereich (auch ohne verbundenes Konto) öffnet eine Kontodaten-Datei. Nach Eingabe des Datei-Passworts werden alle Angaben angezeigt und können geändert werden.</p>
+<div class="grid2">
+  <figure><img src="screenshots/36_konto9.png" alt=""><figcaption><b>Bild 2j – Datei wählen und Passwort eingeben.</b></figcaption></figure>
+  <figure><img src="screenshots/37_konto10.png" alt=""><figcaption><b>Bild 2k – Entschlüsselte Kontodaten.</b></figcaption></figure>
+</div>
+<ul>
+  <li><b>Speichern &amp; schließen</b> – Änderungen werden wieder verschlüsselt (gleiches Passwort).</li>
+  <li><b>Passwort ändern …</b> – Datei mit neuem Passwort neu verschlüsseln.</li>
+  <li><b>🔑 Mit diesem Token verbinden</b> – meldet GitDuo mit dem gespeicherten Token an, z.&nbsp;B. auf einem neuen Rechner oder nach einer Neuinstallation.</li>
+</ul>
+
+<h3>Schritt 8 – Erstes Repository</h3>
+<p>Übersicht der erledigten Schritte und drei Wege zum Start: <b>Neues GitHub-Repository</b>, <b>Lokales Projekt hochladen</b> (das links geöffnete Repository ohne Remote auf GitHub veröffentlichen) oder <b>Repository klonen</b>.</p>
+<figure><img src="screenshots/35_konto8.png" alt=""><figcaption><b>Bild 2l – Abschluss und erstes Repository.</b></figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="repo">6. Repository öffnen, anlegen, klonen</h2>
+<p>Ein Klick auf den Repository-Namen oben links öffnet ein Menü: <b>Repository öffnen …</b>, <b>Neues lokales Repository …</b>, <b>Von GitHub klonen …</b>, <b>Ordner im Dateimanager öffnen</b> sowie die zuletzt geöffneten Repositories.</p>
+<p>Der Ordner-Dialog zeigt Git-Repositories mit 📦 an. Pfade können auch direkt eingetippt werden (<kbd>Enter</kbd>).</p>
+<h3>Klonen aus dem GitHub-Konto</h3>
+<p>Rechts im Reiter <b>Repositories</b> bei einem Repository auf <b>⬇ Klonen</b> klicken. Standard-Zielordner ist <code>~/GitHub/&lt;name&gt;</code>. Nach dem Klonen wird das Repository links sofort geöffnet und rechts als Ziel ausgewählt.</p>
+<figure><img src="screenshots/16_klonen.png" alt=""><figcaption><b>Bild 3 – Klonen.</b> Zielordner frei wählbar; er darf nicht existieren oder muss leer sein.</figcaption></figure>
+<h3>Neues GitHub-Repository und lokales Projekt verbinden</h3>
+<p>Mit <b>＋ Neues Repository</b> legst du direkt auf GitHub ein Repository an. Ist links ein Repository ohne Remote geöffnet, kann es mit der Option <i>„Als ‚origin‘ verbinden und pushen“</i> in einem Schritt hochgeladen werden.</p>
+<figure><img src="screenshots/20_neuesrepo.png" alt=""><figcaption><b>Bild 4 – Neues GitHub-Repository</b> (privat/öffentlich, optional mit README, optional mit lokalem Projekt verbinden).</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="graph">7. Commit-Graph</h2>
+<p>Der Reiter <b>Graph</b> zeigt die Historie aller Branches als farbige Linien – wie in GitKraken. Jeder Punkt ist ein Commit, Linien verbinden Commit und Eltern-Commit. Ein hohler Punkt ist ein Merge-Commit, der Kreis mit Ring markiert <b>HEAD</b> (deinen aktuellen Stand).</p>
+<table>
+  <tr><th>Markierung</th><th>Bedeutung</th></tr>
+  <tr><td><span style="background:var(--local);color:#fff;padding:0 6px;border-radius:4px">✔ main</span></td><td>Aktueller (ausgecheckter) Branch</td></tr>
+  <tr><td><span style="color:var(--local);border:1px solid var(--local);padding:0 6px;border-radius:4px">💻 feature/x</span></td><td>Lokaler Branch</td></tr>
+  <tr><td><span style="color:var(--remote);border:1px solid var(--remote);padding:0 6px;border-radius:4px">☁ origin/main</span></td><td>Stand des Branches auf GitHub (letzter Fetch)</td></tr>
+  <tr><td><span style="color:var(--warn);border:1px solid var(--warn);padding:0 6px;border-radius:4px">🏷 v1.0</span></td><td>Tag</td></tr>
+  <tr><td><i style="color:var(--warn)">// WIP – n geänderte Datei(en)</i></td><td>Nicht committete Änderungen; Klick öffnet den Reiter <b>Änderungen</b></td></tr>
+</table>
+<p>Liegen <code>main</code> und <code>origin/main</code> auf verschiedenen Punkten, sind lokal und GitHub unterschiedlich – genau das zeigt Bild 1: Lokal gibt es den Commit „Intervall konfigurierbar gemacht“, auf GitHub dafür „README: Installationsanleitung ergänzt“ von einer Kollegin.</p>
+<p>Oben: Suchfeld (Commit-Nachrichten, <kbd>Enter</kbd>), Schalter <b>alle Branches</b> (aus = nur aktueller Branch). Der Balken zwischen Graph und Detailbereich ist in der Höhe verschiebbar.</p>
+
+<h3 id="details">Commit-Details</h3>
+<figure><img src="screenshots/02_commit.png" alt=""><figcaption><b>Bild 5 – Commit ausgewählt.</b> Unten links Nachricht, Autor, Datum, SHA, Eltern, Statistik und Aktionsknöpfe; darunter die geänderten Dateien. Rechts der Diff der gewählten Datei (grün = hinzugefügt, rot = entfernt).</figcaption></figure>
+
+<h3 id="kontext">Kontextmenü (Rechtsklick)</h3>
+<figure><img src="screenshots/03_kontextmenue.png" alt=""><figcaption><b>Bild 6 – Rechtsklick auf einen Commit.</b></figcaption></figure>
+<table>
+  <tr><th>Aktion</th><th>Erklärung</th></tr>
+  <tr><td>Branch auschecken</td><td>Erscheint, wenn an diesem Commit ein lokaler Branch hängt</td></tr>
+  <tr><td>Neuen Branch / Tag hier erstellen</td><td>Branch bzw. Tag auf genau diesen Commit setzen</td></tr>
+  <tr><td>Commit auschecken (detached HEAD)</td><td>Alten Stand ansehen, ohne Branch</td></tr>
+  <tr><td>Cherry-Pick</td><td>Diesen einen Commit in den aktuellen Branch übernehmen</td></tr>
+  <tr><td>Revert</td><td>Neuen Commit erzeugen, der die Änderungen rückgängig macht (sicher auch nach Push; bei Merge-Commits gegenüber der Hauptlinie)</td></tr>
+  <tr><td>Reset soft / mixed / hard</td><td>Aktuellen Branch auf diesen Commit zurücksetzen. <b>hard</b> verwirft alle nicht committeten Änderungen!</td></tr>
+  <tr><td>SHA kopieren</td><td>Commit-ID in die Zwischenablage</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="aenderungen">8. Änderungen &amp; Commit</h2>
+<figure><img src="screenshots/04_aenderungen.png" alt=""><figcaption><b>Bild 7 – Reiter Änderungen.</b> Links oben nicht gestagte, darunter gestagte Dateien, unten das Commit-Feld. Rechts der Diff mit Knöpfen pro Abschnitt („Hunk“).</figcaption></figure>
+<ol class="steps">
+  <li><b>Stagen:</b> Datei anklicken und <b>Datei stagen</b>, Doppelklick auf die Datei, das <b>+</b> beim Überfahren oder <b>Alle stagen</b>.</li>
+  <li><b>Teilweise stagen:</b> Im Diff bei einem Abschnitt <b>Hunk stagen</b> – so landen nur ausgewählte Änderungen im Commit (wie in GitKraken).</li>
+  <li><b>Verwerfen:</b> 🗑 bei der Datei oder <b>Hunk verwerfen</b> (mit Sicherheitsabfrage). Neue Dateien werden dabei gelöscht.</li>
+  <li><b>Commit:</b> Zusammenfassung eingeben (Pflicht), optional Beschreibung, dann <b>Commit</b> oder <kbd>Strg</kbd>+<kbd>Enter</kbd>. <b>Commit &amp; Push</b> erledigt beides.</li>
+  <li><b>Amend:</b> „Letzten Commit ändern“ lädt die letzte Nachricht; damit lassen sich vergessene Dateien oder Tippfehler nachträglich korrigieren (nur vor dem Push empfohlen).</li>
+</ol>
+<p><b>Mit System öffnen</b> öffnet die Datei im Standard-Editor von Linux Mint (xdg-open).</p>
+
+<!-- ============================================================ -->
+<h2 id="branches">9. Branches, Tags, Merge, Rebase</h2>
+<figure><img src="screenshots/05_branches.png" alt=""><figcaption><b>Bild 8 – Branches &amp; Tags</b> (links) und Abgleich (rechts). Lokale Branches mit Upstream und ↑/↓, Remote-Branches, Tags und Remotes.</figcaption></figure>
+<table>
+  <tr><th>Aufgabe</th><th>So geht's</th></tr>
+  <tr><td>Neuer Branch</td><td><b>⎇ Neuer Branch</b> (oder Werkzeugleiste <b>Branch</b>); Name, Ausgangspunkt, „danach auschecken“</td></tr>
+  <tr><td>Wechseln</td><td><b>Auschecken</b> oder Doppelklick auf die Zeile</td></tr>
+  <tr><td>Veröffentlichen</td><td>Bei Branches ohne Upstream (<i>nicht veröffentlicht</i>) <b>Veröffentlichen</b> → <code>git push -u</code></td></tr>
+  <tr><td>Remote-Branch holen</td><td>Bei ☁-Branch <b>Lokal auschecken</b> → lokaler Tracking-Branch</td></tr>
+  <tr><td>Mergen</td><td><b>Mergen</b> → Auswahl Standard / immer Merge-Commit (<code>--no-ff</code>) / Squash</td></tr>
+  <tr><td>Rebase</td><td>Menü ⋯ → <i>Aktuellen Branch darauf rebasen</i></td></tr>
+  <tr><td>Umbenennen, Löschen, PR</td><td>Menü ⋯ (Löschen optional erzwungen); <i>Pull Request auf GitHub erstellen</i></td></tr>
+  <tr><td>Tags</td><td><b>🏷 Neuer Tag</b> (leichtgewichtig oder mit Nachricht, optional gleich pushen), Push / Löschen pro Tag, <b>Alle Tags pushen</b></td></tr>
+  <tr><td>Remotes</td><td><b>Remote hinzufügen</b> (z.&nbsp;B. <code>upstream</code> bei Forks), Fetch / Entfernen</td></tr>
+</table>
+<div class="grid2">
+  <figure><img src="screenshots/17_neuerbranch.png" alt=""><figcaption><b>Bild 9 – Neuer Branch.</b></figcaption></figure>
+  <figure><img src="screenshots/18_mergen.png" alt=""><figcaption><b>Bild 10 – Merge-Dialog</b> mit Auswahl der Merge-Art.</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="stash">10. Stash</h2>
+<p>Ein Stash legt halbfertige Änderungen beiseite, z.&nbsp;B. um schnell den Branch zu wechseln. <b>Stash</b> in der Werkzeugleiste sichert alles (inkl. neuer Dateien), <b>Pop</b> holt den letzten Stash zurück.</p>
+<figure><img src="screenshots/06_stash.png" alt=""><figcaption><b>Bild 11 – Reiter Stash.</b> Oben neuer Stash mit Beschreibung; links die Liste mit <b>Anwenden</b> (bleibt erhalten), <b>Pop</b> (anwenden und entfernen), 🗑; rechts der Inhalt.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="konflikte">11. Konflikte lösen</h2>
+<p>Haben beide Seiten dieselbe Stelle geändert, meldet git beim Merge, Pull, Rebase oder Cherry-Pick einen Konflikt. GitDuo springt dann automatisch in den Reiter <b>Konflikte</b>, der Zähler leuchtet rot und die Statusleiste zeigt „Vorgang läuft“.</p>
+<figure><img src="screenshots/25_konflikt.png" alt=""><figcaption><b>Bild 12 – Konflikt beim Mergen.</b> Oben der Hinweisbalken mit <b>Vorgang abbrechen</b> und <b>Fortsetzen / Abschließen</b>; in der Datei sind die Konfliktbereiche eingefärbt (blau = eigene Version, violett = einzumergende Version).</figcaption></figure>
+<ol class="steps">
+  <li>Konfliktdatei links auswählen.</li>
+  <li>Eine Lösung wählen: <b>Eigene (ours) übernehmen</b>, <b>Fremde (theirs) übernehmen</b> – oder <b>Im Editor bearbeiten</b>, die Markierungen <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> von Hand auflösen, speichern und <b>Als gelöst markieren</b>.</li>
+  <li>Sind alle Dateien gelöst, <b>Fortsetzen / Abschließen</b> klicken (erstellt den Merge-Commit bzw. setzt den Rebase fort).</li>
+  <li>Im Zweifel <b>Vorgang abbrechen</b> – dann ist alles wie vorher.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="dateien">12. Dateien, Historie, Blame</h2>
+<p>Der Reiter <b>Dateien</b> (links) zeigt alle Dateien des Arbeitsverzeichnisses, von HEAD oder jedes Branches. Rechts davon <b>Inhalt</b>, <b>Historie</b> (alle Commits, die die Datei geändert haben; Klick springt in den Graph) und <b>Blame</b> (wer hat welche Zeile wann geändert).</p>
+<p>Mit <b>☁ Auf GitHub zeigen</b> öffnet sich dieselbe Datei im rechten Fenster – so siehst du lokale und GitHub-Version direkt nebeneinander. Umgekehrt gibt es rechts <b>💻 Lokal zeigen</b>.</p>
+<figure><img src="screenshots/07_dateien.png" alt=""><figcaption><b>Bild 13 – Dieselbe Datei links lokal und rechts auf GitHub.</b> Die lokale README hat eine geänderte Zeile 3, auf GitHub gibt es einen neuen Abschnitt „Installation“.</figcaption></figure>
+<figure><img src="screenshots/08_blame.png" alt=""><figcaption><b>Bild 14 – Blame-Ansicht</b>: Commit, Autor und Alter je Zeile.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="pushpull">13. Fetch, Pull, Push</h2>
+<table>
+  <tr><th>Knopf</th><th>Wirkung</th></tr>
+  <tr><td><b>Fetch</b></td><td>Holt den aktuellen Stand aller Remotes, ohne lokale Dateien zu ändern (<code>git fetch --all --prune</code>). Danach stimmen ☁-Markierungen und Abgleich.</td></tr>
+  <tr><td><b>Pull</b></td><td>Holt und übernimmt Änderungen des Upstream-Branches (Merge). Der gelbe Zähler zeigt, wie viele Commits GitHub voraus ist.</td></tr>
+  <tr><td><b>Push</b></td><td>Sendet lokale Commits zu GitHub. Der blaue Zähler zeigt die Anzahl. Branches ohne Upstream werden automatisch mit <code>-u</code> veröffentlicht.</td></tr>
+</table>
+<p>Ist GitHub voraus, schlägt GitDuo vor dem Push automatisch <b>Erst Pull, dann Push</b> vor. <b>Force Push</b> wird nur als <code>--force-with-lease</code> ausgeführt (überschreibt keine fremden Commits, die du noch nicht gesehen hast).</p>
+<figure><img src="screenshots/21_push.png" alt=""><figcaption><b>Bild 15 – Push bei abweichendem Stand.</b></figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="abgleich">14. Abgleich lokal ↔ GitHub</h2>
+<p>Der Reiter <b>Abgleich</b> im rechten Fenster beantwortet die Frage „Was ist bei mir anders als auf GitHub?“:</p>
+<figure><img src="screenshots/09_abgleich.png" alt=""><figcaption><b>Bild 16 – Abgleich.</b> Oben die Branch-Tabelle, unten die Dateiunterschiede des gewählten Branches; ganz rechts der Vergleich Seite an Seite (links lokal, rechts GitHub). Gleiche Bereiche sind eingeklappt.</figcaption></figure>
+<table>
+  <tr><th>Status</th><th>Bedeutung</th><th>Angebotene Aktion</th></tr>
+  <tr><td><span style="color:#1a8f4c">gleich</span></td><td>Lokal und GitHub identisch</td><td>–</td></tr>
+  <tr><td><span style="color:var(--warn)">abweichend</span></td><td>↑ lokal voraus und/oder ↓ GitHub voraus</td><td>Push / Pull</td></tr>
+  <tr><td><span class="l">nur lokal</span></td><td>Branch existiert nicht auf GitHub</td><td>⬆ Veröffentlichen</td></tr>
+  <tr><td><span class="r">nur GitHub</span></td><td>Branch existiert nur auf GitHub</td><td>⬇ Lokal holen</td></tr>
+</table>
+<p>Beim aktuellen Branch kann <b>„nicht committete Änderungen einbeziehen“</b> aktiviert werden – dann wird das Arbeitsverzeichnis (inkl. neuer Dateien) mit GitHub verglichen. Grundlage ist immer der letzte <b>Fetch</b>; deshalb steht der Knopf direkt oben.</p>
+<div class="tip">Aus dem Reiter <b>Dateien</b> rechts kommst du mit <b>⇄ Mit lokal vergleichen</b> direkt zum Abgleich der geöffneten Datei.</div>
+
+<!-- ============================================================ -->
+<h2 id="ghrepos">15. GitHub: Repositories</h2>
+<p>Liste aller eigenen, Mitarbeiter- und Organisations-Repositories, sortiert nach letzter Änderung, mit Suchfeld. Pro Repository: Sichtbarkeit, Sprache, Sterne, Forks, offene Issues. Das Repository, das zum linken lokalen Repository passt, ist mit <b>⇄ mit lokalem Repo verknüpft</b> markiert und wird automatisch als Ziel gewählt.</p>
+<p>Ein Klick auf eine Karte wählt sie als Ziel für die Reiter Dateien, Commits, Issues, Pull Requests, Releases und Actions (Anzeige oben: <code>besitzer/repo · branch</code>).</p>
+
+<h3 id="repoverwaltung">Repositories bearbeiten, archivieren und löschen</h3>
+<p>Jede Repository-Karte hat zwei zusätzliche Knöpfe: <b>✎</b> (Bearbeiten) und <b>⋯</b> (weitere Aktionen: Bearbeiten, Archivieren, auf github.com öffnen, Löschen).</p>
+<figure><img src="screenshots/38_repomenue.png" alt=""><figcaption><b>Bild 26 – Aktionsmenü einer Repository-Karte.</b></figcaption></figure>
+<h4>Bearbeiten und umbenennen</h4>
+<figure><img src="screenshots/39_repobearbeiten.png" alt=""><figcaption><b>Bild 27 – Repository bearbeiten.</b> Beim Umbenennen zeigt GitDuo die neue Adresse an.</figcaption></figure>
+<table>
+  <tr><th>Feld</th><th>Wirkung</th></tr>
+  <tr><td>Name</td><td>Benennt das Repository um (Buchstaben, Ziffern, <code>-</code> <code>_</code> <code>.</code>, max. 100 Zeichen). GitHub leitet alte Links, Klone und Pushes automatisch weiter.</td></tr>
+  <tr><td>Beschreibung, Webseite</td><td>Kurztext und Link, die auf der GitHub-Seite oben angezeigt werden</td></tr>
+  <tr><td>Themen (Topics)</td><td>Schlagworte, durch Komma getrennt (werden klein geschrieben, Leerzeichen → Bindestrich)</td></tr>
+  <tr><td>Standard-Branch</td><td>Branch, der beim Öffnen und für neue Pull Requests verwendet wird</td></tr>
+  <tr><td>Privat</td><td>Sichtbarkeit umschalten – beim Wechsel auf öffentlich fragt GitDuo zusätzlich nach</td></tr>
+  <tr><td>Issues / Wiki</td><td>Funktionen des Repositorys ein- oder ausschalten</td></tr>
+  <tr><td>Remote-Adresse anpassen</td><td>Nur sichtbar, wenn das links geöffnete lokale Repository mit diesem GitHub-Repository verknüpft ist: Nach dem Umbenennen werden alle passenden Remotes (z.&nbsp;B. <code>origin</code>) automatisch auf den neuen Namen umgestellt – HTTPS- und SSH-Adressen behalten ihr Format.</td></tr>
+</table>
+<p>Es werden nur tatsächlich geänderte Felder an GitHub übertragen.</p>
+<h4>Archivieren</h4>
+<p>Archivieren macht ein Repository schreibgeschützt (kein Push, keine neuen Issues/PRs), alles bleibt aber erhalten und lässt sich jederzeit wieder freigeben. Archivierte Repositories tragen auf der Karte das Kennzeichen <b>🗄 archiviert</b>. Das ist die sichere Alternative zum Löschen.</p>
+<h4>Löschen</h4>
+<figure><img src="screenshots/40_repoloeschen.png" alt=""><figcaption><b>Bild 28 – Repository löschen.</b> Der Knopf „Endgültig löschen“ wird erst aktiv, wenn der vollständige Name eingetippt ist.</figcaption></figure>
+<ul>
+  <li>Gelöscht werden auf GitHub: Code und Historie, Issues, Pull Requests, Releases, Wiki, Actions-Läufe, Sterne. <b>Das ist nicht umkehrbar.</b> Lokale Klone auf deinen Rechnern bleiben erhalten.</li>
+  <li>Zur Sicherheit muss <code>besitzer/repository</code> eingetippt werden; der Server prüft das zusätzlich.</li>
+  <li>Optional wird das passende Remote im lokalen Repository gleich mit entfernt.</li>
+  <li>Das Token braucht das Recht <code>delete_repo</code>. Fehlt es, meldet GitDuo das mit einem Hinweis. Ein passendes Token erzeugt der Konto-Assistent (Schritt 4) – dort ist <code>delete_repo</code> bereits vorausgewählt.</li>
+</ul>
+<figure><img src="screenshots/41_repoliste.png" alt=""><figcaption><b>Bild 29 – Ergebnis:</b> umbenannt in <i>wetterstation-pi</i> mit neuer Beschreibung und Themen, <i>dotfiles</i> archiviert, <i>can-tool</i> gelöscht. Oben rechts ist das neue Ziel <i>wetterstation-pi</i> bereits übernommen.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="ghdateien">16. GitHub: Dateien &amp; Commits</h2>
+<p><b>Dateien:</b> Ordner durchklicken (Brotkrümel-Navigation oben), Branch umschalten, Dateien ansehen. <b>Commits:</b> Liste der Commits des gewählten GitHub-Branches; jede Zeile zeigt, ob der Commit bereits lokal vorhanden ist (<i>💻 lokal vorhanden</i>) oder erst geholt werden muss (<i>nur GitHub</i>). <b>Im lokalen Graph zeigen</b> springt links zum Commit.</p>
+<figure><img src="screenshots/10_ghcommits.png" alt=""><figcaption><b>Bild 17 – GitHub-Commits</b> mit Hinweis, welche Commits lokal schon vorhanden sind, und geänderten Dateien.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="issues">17. Issues</h2>
+<p>Issues filtern (offen / geschlossen / alle), lesen, kommentieren, schließen oder wieder öffnen und neue Issues anlegen. Labels werden in ihren GitHub-Farben angezeigt.</p>
+<figure><img src="screenshots/11_issues.png" alt=""><figcaption><b>Bild 18 – Issues</b> mit Kommentarverlauf und Eingabefeld.</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="pulls">18. Pull Requests</h2>
+<p>Pull Requests auflisten, Details und geänderte Dateien ansehen, auf GitHub mergen (Merge-Commit, Squash oder Rebase) und den PR-Branch mit einem Klick lokal auschecken, um ihn zu testen.</p>
+<figure><img src="screenshots/12_pulls.png" alt=""><figcaption><b>Bild 19 – Pull Request #8</b> mit Merge-Methode und „Branch lokal auschecken“.</figcaption></figure>
+<p><b>Neuer Pull Request:</b> Knopf <b>＋ Neuer Pull Request</b> oder links bei einem Branch Menü ⋯ → <i>Pull Request auf GitHub erstellen</i>. Der Branch muss vorher veröffentlicht (gepusht) sein.</p>
+<figure><img src="screenshots/19_neuerpr.png" alt=""><figcaption><b>Bild 20 – Neuen Pull Request erstellen</b> (head → base, Titel, Beschreibung, optional als Entwurf).</figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="releases">19. Releases &amp; Actions</h2>
+<div class="grid2">
+  <figure><img src="screenshots/13_releases.png" alt=""><figcaption><b>Bild 21 – Releases.</b> Neues Release aus einem vorhandenen oder neuen Tag erstellen (inkl. Pre-Release/Entwurf).</figcaption></figure>
+  <figure><img src="screenshots/14_actions.png" alt=""><figcaption><b>Bild 22 – Actions.</b> Die letzten Workflow-Läufe mit Status (grün erfolgreich, rot fehlgeschlagen, gelb läuft).</figcaption></figure>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="protokoll">20. Protokoll &amp; git-Konsole</h2>
+<p>Jede Aktion führt echte git-Befehle aus. Unten links öffnet <b>Protokoll (n)</b> die Liste aller Befehle mit Uhrzeit, Ausgabe und Fehlercode – praktisch zum Lernen und zur Fehlersuche. Rechts unten lassen sich eigene git-Befehle eingeben (ohne das Wort <code>git</code>), z.&nbsp;B. <code>log --oneline -5</code> oder <code>shortlog -sn</code>.</p>
+<figure><img src="screenshots/22_protokoll.png" alt=""><figcaption><b>Bild 23 – Befehlsprotokoll.</b></figcaption></figure>
+
+<!-- ============================================================ -->
+<h2 id="einstellungen">21. Thema, Sprache, Layout</h2>
+<p><b>Thema</b> wechselt zwischen Dunkel und Hell; die Sprache (Deutsch/English) wird oben rechts gewählt. Beide Einstellungen sowie Fensteraufteilung, Graph-Höhe und zuletzt aktive Reiter werden gespeichert.</p>
+<div class="grid2">
+  <figure><img src="screenshots/23_hell.png" alt=""><figcaption><b>Bild 24 – Helles Thema.</b></figcaption></figure>
+  <figure><img src="screenshots/24_englisch.png" alt=""><figcaption><b>Bild 25 – Englische Oberfläche.</b></figcaption></figure>
+</div>
+<p>Konfigurationsdatei: <code>~/.config/gitduo/config.json</code> (Token, zuletzt geöffnete Repositories, Klon-Ordner, Thema, Sprache).</p>
+
+<!-- ============================================================ -->
+<h2 id="tasten">22. Tastenkürzel</h2>
+<table>
+  <tr><th>Taste</th><th>Funktion</th></tr>
+  <tr><td><kbd>F5</kbd></td><td>Ansicht aktualisieren</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>Dieses Handbuch öffnen</td></tr>
+  <tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>Commit (im Commit-Feld)</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>Suche starten (Graph), Dialog bestätigen</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Dialog schließen</td></tr>
+  <tr><td>Doppelklick</td><td>Datei stagen/unstagen · Branch auschecken · Trennbalken auf 50 %</td></tr>
+  <tr><td>Rechtsklick</td><td>Aktionsmenü eines Commits im Graph</td></tr>
+</table>
+<p>Beim Zurückwechseln ins Fenster aktualisiert sich GitDuo automatisch – Änderungen aus Editor oder Terminal erscheinen sofort.</p>
+
+<!-- ============================================================ -->
+<h2 id="gitkraken">23. Funktionsvergleich mit GitKraken</h2>
+<p>GitDuo bildet die Funktionen ab, die im Alltag mit GitKraken am häufigsten genutzt werden, und ergänzt den dauerhaft sichtbaren GitHub-Bereich. Einige Spezialfunktionen von GitKraken sind (noch) nicht enthalten:</p>
+<table>
+  <tr><th>Funktion</th><th>GitDuo</th><th>Hinweis</th></tr>
+  <tr><td>Commit-Graph aller Branches, Suche</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Staging pro Datei und pro Hunk, Verwerfen</td><td class="yes">ja</td><td>Zeilenweises Staging: <span class="no">nein</span></td></tr>
+  <tr><td>Commit, Amend, Commit &amp; Push</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Branch anlegen/umbenennen/löschen, Checkout, Tracking</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Merge (FF / no-ff / squash), Rebase</td><td class="yes">ja</td><td>Interaktiver Rebase (Commits umsortieren/zusammenfassen): <span class="no">nein</span></td></tr>
+  <tr><td>Cherry-Pick, Revert, Reset soft/mixed/hard</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Stash (anlegen, anwenden, pop, löschen, Inhalt)</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Tags (anlegen, pushen, löschen)</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Fetch, Pull, Push, Force-with-lease, Remotes</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Konflikte: ours/theirs, Editor, abbrechen/fortsetzen</td><td class="part">teilweise</td><td>Kein eingebauter 3-Wege-Merge-Editor; Bearbeitung im System-Editor</td></tr>
+  <tr><td>Datei-Historie, Blame, Datei-Ansicht je Branch</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>GitHub: Repos, Klonen, Neues Repo</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>GitHub: Repos umbenennen, Beschreibung/Themen/Sichtbarkeit ändern, archivieren, löschen</td><td class="yes">ja</td><td>GitKraken: nur über die GitHub-Webseite</td></tr>
+  <tr><td>GitHub: Pull Requests (anlegen, ansehen, mergen)</td><td class="yes">ja</td><td>Code-Review-Kommentare an Zeilen: <span class="no">nein</span></td></tr>
+  <tr><td>GitHub: Issues, Releases, Actions-Status</td><td class="yes">ja</td><td>GitKraken bietet Issues nur eingeschränkt</td></tr>
+  <tr><td>Abgleich lokal ↔ GitHub mit Seite-an-Seite-Diff</td><td class="yes">ja</td><td>In dieser Form nicht in GitKraken</td></tr>
+  <tr><td>Befehlsprotokoll und git-Konsole</td><td class="yes">ja</td><td></td></tr>
+  <tr><td>Assistent für neues GitHub-Konto (Name prüfen, 2FA, Token, Git-Identität, SSH)</td><td class="yes">ja</td><td>Registrierung selbst erfolgt im Browser auf github.com</td></tr>
+  <tr><td>Verschlüsselte Infodatei mit allen Kontodaten (AES-256, passwortgeschützt)</td><td class="yes">ja</td><td>nicht in GitKraken</td></tr>
+  <tr><td>Undo/Redo-Knopf</td><td class="no">nein</td><td>Ersatz: Reset/Revert im Kontextmenü</td></tr>
+  <tr><td>Submodule, LFS, Git-Flow, GitLab/Bitbucket</td><td class="no">nein</td><td>über die git-Konsole nutzbar</td></tr>
+  <tr><td>Mehrere Repos in Tabs, Profile, Workspaces</td><td class="no">nein</td><td>Wechsel über „zuletzt geöffnet“</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="fehler">24. Fehlerbehebung</h2>
+<table>
+  <tr><th>Meldung / Problem</th><th>Lösung</th></tr>
+  <tr><td><i>git ist nicht installiert</i></td><td><code>sudo apt install git</code></td></tr>
+  <tr><td><i>GitHub 401: Token ungültig</i></td><td>Token abgelaufen oder falsch kopiert → abmelden (⏏) und neu verbinden</td></tr>
+  <tr><td><i>GitHub 403 / 404</i> bei privaten Repos, Push schlägt fehl</td><td>Token-Scope <code>repo</code> fehlt; bei Organisationen ggf. SSO für das Token freigeben</td></tr>
+  <tr><td>Push: <i>rejected (fetch first)</i></td><td>GitHub ist voraus → <b>Pull</b>, Konflikte lösen, erneut <b>Push</b></td></tr>
+  <tr><td><i>Please tell me who you are</i></td><td>Einmalig im Terminal oder in der git-Konsole: <code>config --global user.name "Name"</code> und <code>config --global user.email "mail@example.com"</code></td></tr>
+  <tr><td>SSH-Remote (<code>git@github.com:…</code>)</td><td>Funktioniert mit deinem SSH-Schlüssel; das Token wird dann nur für die GitHub-Ansichten genutzt</td></tr>
+  <tr><td>Fenster öffnet sich nicht</td><td>Im Terminal angezeigte Adresse (<code>http://127.0.0.1:…</code>) im Browser öffnen</td></tr>
+  <tr><td><i>Ungültige Sitzung – Seite neu laden</i></td><td>GitDuo wurde neu gestartet → Fenster schließen und neu öffnen</td></tr>
+  <tr><td>Repository löschen: <i>GitHub 403</i></td><td>Token ohne Recht <code>delete_repo</code> → neues Token erzeugen (Konto-Assistent Schritt 4) oder auf github.com unter Settings → Danger Zone löschen</td></tr>
+  <tr><td>Umbenennen: <i>name already exists</i></td><td>Im Konto gibt es schon ein Repository mit diesem Namen</td></tr>
+  <tr><td>Abgleich zeigt alten Stand</td><td><b>Fetch</b> klicken</td></tr>
+  <tr><td>Kontodaten-Datei: <i>Falsches Passwort oder Datei beschädigt</i></td><td>Groß-/Kleinschreibung und Tastaturlayout prüfen. Ohne das richtige Passwort ist die Datei nicht zu öffnen.</td></tr>
+  <tr><td>Kontodaten-Datei: <i>Weder gpg noch openssl gefunden</i></td><td><code>sudo apt install gnupg</code></td></tr>
+  <tr><td>Assistent: <i>ssh-keygen fehlt</i></td><td><code>sudo apt install openssh-client</code></td></tr>
+  <tr><td>Assistent: SSH-Upload schlägt fehl (403)</td><td>Token ohne Recht <code>admin:public_key</code> → Schlüssel kopieren und unter <i>SSH-Einstellungen bei GitHub</i> manuell hinzufügen, oder neues Token mit dem Knopf aus Schritt 4 erzeugen</td></tr>
+</table>
+<p>Im <b>Protokoll</b> steht zu jedem Fehler die vollständige Ausgabe von git.</p>
+
+<!-- ============================================================ -->
+<h2 id="technik">25. Technik &amp; Sicherheit</h2>
+<ul>
+  <li><b>Aufbau:</b> Python-Backend (nur Standardbibliothek) + Oberfläche in HTML/JavaScript ohne externe Bibliotheken oder Internet-CDNs.</li>
+  <li><b>Dateien:</b> <code>start.py</code> (Start), <code>app/gitops.py</code> (git-Befehle), <code>app/github_api.py</code> (GitHub REST API v2022-11-28), <code>app/server.py</code> (lokaler Server), <code>app/static/</code> (Oberfläche), <code>app/setup_ops.py</code> (Konto-Assistent: Namensprüfung, Git-Identität, SSH), <code>app/vault.py</code> (verschlüsselte Kontodaten-Datei), <code>app/demo.py</code> (Demo), <code>tools/make_screenshots.py</code> (Screenshots dieses Handbuchs neu erzeugen).</li>
+  <li><b>Nur lokal erreichbar:</b> Der Server lauscht ausschließlich auf <code>127.0.0.1</code>. Jede Anfrage braucht ein zufälliges Sitzungs-Token, das nur der eigenen Seite bekannt ist – andere Webseiten im Browser können GitDuo nicht fernsteuern.</li>
+  <li><b>Token:</b> Speicherung mit Dateirechten 600, Übergabe an git nur per Umgebungsvariable (askpass), nie in Remote-URLs.</li>
+  <li><b>Gefährliche Aktionen</b> (Reset hard, Verwerfen, Löschen, Force Push, Abbrechen) fragen immer nach.</li>
+</ul>
+</main>
+</body>
+</html>

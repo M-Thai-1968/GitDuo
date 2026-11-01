@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitDuo</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script>window.SESSION = "__SESSION__";</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><img src="/static/icon.svg" width="26" height="26" alt=""> GitDuo</div>
+  <button class="repo-btn" id="repoBtn" title="Repository öffnen / wechseln">
+    <b id="repoName" data-t>Kein Repository</b><small id="repoPath" data-t>Klicken zum Öffnen</small>
+  </button>
+  <div class="sep"></div>
+  <button class="tb" data-act="fetch" title="Alle Remotes abrufen (git fetch --all --prune)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span data-t>Fetch</span></button>
+  <div class="tb-wrap"><button class="tb" data-act="pull" title="Änderungen von GitHub holen (git pull)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 4v13M6 11l6 6 6-6M5 20h14"/></svg><span data-t>Pull</span></button><span class="count warn hidden" id="behindCnt"></span></div>
+  <div class="tb-wrap"><button class="tb" data-act="push" title="Lokale Commits zu GitHub senden (git push)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 20V7M6 13l6-6 6 6M5 4h14"/></svg><span data-t>Push</span></button><span class="count hidden" id="aheadCnt"></span></div>
+  <div class="sep"></div>
+  <button class="tb" data-act="branch" title="Neuen Branch erstellen"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-12 7"/></svg><span data-t>Branch</span></button>
+  <button class="tb" data-act="stash" title="Änderungen zwischenspeichern (git stash)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 7h16v4H4zM6 11v8h12v-8M10 15h4"/></svg><span data-t>Stash</span></button>
+  <button class="tb" data-act="pop" title="Letzten Stash zurückholen (git stash pop)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 13h16v4H4zM6 17v3h12v-3M12 10V3M9 6l3-3 3 3"/></svg><span data-t>Pop</span></button>
+  <button class="tb" data-act="refresh" title="Ansicht aktualisieren (F5)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span data-t>Aktualisieren</span></button>
+  <div class="spacer"></div>
+  <span class="demo-badge hidden" id="demoBadge">DEMO</span>
+  <select class="small" id="langSel" title="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select>
+  <button class="tb" id="themeBtn" title="Hell / Dunkel umschalten"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span data-t>Thema</span></button>
+  <button class="tb" id="helpBtn" title="Handbuch öffnen (F1)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg><span data-t>Hilfe</span></button>
+</header>
+
+<main class="split">
+  <!-- ======================= LINKS: LOKAL ======================= -->
+  <section class="pane" id="left">
+    <div class="pane-head"><span class="ptitle"><span class="dot"></span><span data-t>Lokales Repository</span></span><span class="sub" id="leftSub"></span></div>
+    <nav class="tabs" data-pane="left">
+      <button class="tab active" data-view="graph" data-t>Graph</button>
+      <button class="tab" data-view="changes"><span data-t>Änderungen</span><span class="n" id="nChanges">0</span></button>
+      <button class="tab" data-view="branches" data-t>Branches &amp; Tags</button>
+      <button class="tab" data-view="stash"><span data-t>Stash</span><span class="n" id="nStash">0</span></button>
+      <button class="tab" data-view="conflicts"><span data-t>Konflikte</span><span class="n" id="nConf">0</span></button>
+      <button class="tab" data-view="files" data-t>Dateien</button>
+    </nav>
+    <div class="pane-body" id="leftBody">
+      <div class="view active" id="v-graph"></div>
+      <div class="view" id="v-changes"></div>
+      <div class="view" id="v-branches"></div>
+      <div class="view" id="v-stash"></div>
+      <div class="view" id="v-conflicts"></div>
+      <div class="view" id="v-files"></div>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitter" title="Breite verschieben"></div>
+
+  <!-- ======================= RECHTS: GITHUB ======================= -->
+  <section class="pane" id="right">
+    <div class="pane-head"><span class="ptitle"><span class="dot"></span>GitHub</span><span class="sub" id="rightSub"></span><div class="account" id="account"></div></div>
+    <nav class="tabs" data-pane="right">
+      <button class="tab active" data-view="repos" data-t>Repositories</button>
+      <button class="tab" data-view="sync" data-t>Abgleich</button>
+      <button class="tab" data-view="ghfiles" data-t>Dateien</button>
+      <button class="tab" data-view="ghcommits" data-t>Commits</button>
+      <button class="tab" data-view="issues" data-t>Issues</button>
+      <button class="tab" data-view="pulls" data-t>Pull Requests</button>
+      <button class="tab" data-view="releases" data-t>Releases</button>
+      <button class="tab" data-view="actions" data-t>Actions</button>
+    </nav>
+    <div class="pane-body" id="rightBody">
+      <div class="view active" id="v-repos"></div>
+      <div class="view" id="v-sync"></div>
+      <div class="view" id="v-ghfiles"></div>
+      <div class="view" id="v-ghcommits"></div>
+      <div class="view" id="v-issues"></div>
+      <div class="view" id="v-pulls"></div>
+      <div class="view" id="v-releases"></div>
+      <div class="view" id="v-actions"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span id="sbBranch"></span>
+  <span id="sbTrack"></span>
+  <span id="sbState"></span>
+  <button class="ib" id="logBtn" title="Befehlsprotokoll ein-/ausblenden"><span data-t>Protokoll</span> (<span id="logN">0</span>)</button>
+  <form class="console" id="consoleForm" autocomplete="off"><span class="mono">$ git</span><input id="consoleIn" placeholder="Eigener git-Befehl, z.B. log --oneline -5" data-tp></form>
+</footer>
+
+<div class="drawer hidden" id="drawer">
+  <div class="toolbar"><b data-t>Befehlsprotokoll</b><span class="muted" data-t>Alle ausgeführten git-Befehle mit Ausgabe</span><div class="spacer" style="flex:1"></div><button class="btn sm" id="logClose" data-t>Schließen</button></div>
+  <div class="scroll" id="logList"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/wizard.js"></script>
+<script src="/static/repoadmin.js"></script>
+<script src="/static/shots.js"></script>
+</body>
+</html>
